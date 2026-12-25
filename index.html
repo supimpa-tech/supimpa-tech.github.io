@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Supimpa Tech — Vitrine de Achadinhos da Shopee</title>
+<meta name="description" content="Praticidades que surpreendem! Encontre os achadinhos da Shopee pelo número do vídeo.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg:#090d1a; --surface:#121a2f; --card:#151f38; --line:#253356;
+    --ink:#f3f6ff; --muted:#9aa9ca; --blue:#1D35FF; --mint:#B8F2C8;
+    --shopee:#EE4D2D; --shopee-dark:#d73b1d;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    background:radial-gradient(circle at top right, rgba(29,53,255,.22), transparent 45%), var(--bg);
+    color:var(--ink); min-height:100vh;
+  }
+  .wrap { max-width:980px; margin:0 auto; padding:16px 14px 40px; }
+  header {
+    display:flex; align-items:center; gap:14px; padding:14px 16px;
+    background:var(--surface); border:1px solid var(--line); border-radius:18px;
+    margin-bottom:14px;
+  }
+  .logo { width:52px; height:52px; border-radius:14px; overflow:hidden; flex:none; display:grid; place-items:center; }
+  .logo svg { width:100%; height:100%; display:block; }
+  header h1 { margin:0; font-size:20px; letter-spacing:-.02em; line-height:1.15; }
+  header p { margin:3px 0 0; font-size:13px; color:var(--mint); font-weight:600; }
+  .trust {
+    display:inline-flex; align-items:center; gap:5px; margin-top:6px;
+    font-size:11px; color:var(--muted); background:rgba(255,255,255,.05);
+    border:1px solid var(--line); border-radius:999px; padding:2px 9px;
+  }
+  .sticky-controls {
+    position:sticky; top:0; z-index:20;
+    background:rgba(9,13,26,.92); backdrop-filter:blur(10px);
+    padding:10px 0 12px; margin:0 -2px;
+  }
+  .search-wrap { position:relative; }
+  .search-wrap input {
+    width:100%; padding:13px 40px 13px 42px; border-radius:14px;
+    border:1.5px solid var(--line); background:var(--surface); color:var(--ink);
+    font-size:15px; outline:none; transition:border-color .15s;
+  }
+  .search-wrap input:focus { border-color:var(--mint); }
+  .search-icon {
+    position:absolute; left:14px; top:50%; transform:translateY(-50%);
+    font-size:16px; opacity:.85; pointer-events:none;
+  }
+  .clear-btn {
+    display:none; position:absolute; right:10px; top:50%; transform:translateY(-50%);
+    background:var(--line); color:var(--ink); border:0; border-radius:50%;
+    width:24px; height:24px; font-size:15px; cursor:pointer; line-height:1;
+  }
+  .chips {
+    display:flex; gap:8px; overflow-x:auto; padding:10px 2px 2px;
+    scrollbar-width:none;
+  }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip {
+    flex:none; background:var(--surface); color:var(--muted);
+    border:1px solid var(--line); border-radius:999px; padding:7px 14px;
+    font-size:13px; font-weight:600; cursor:pointer; transition:.15s;
+  }
+  .chip.active { background:var(--blue); border-color:var(--blue); color:#fff; }
+  .meta-line {
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:12px; color:var(--muted); margin:6px 2px 12px;
+  }
+  .grid {
+    display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px;
+  }
+  @media (min-width:680px) { .grid { grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; } }
+  @media (min-width:920px) { .grid { grid-template-columns:repeat(4, minmax(0,1fr)); } }
+  .card {
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    overflow:hidden; display:flex; flex-direction:column; transition:transform .15s, border-color .15s;
+  }
+  .card:hover { transform:translateY(-2px); border-color:rgba(184,242,200,.55); }
+  .card.highlight { border:2px solid var(--mint); box-shadow:0 0 0 4px rgba(184,242,200,.18); }
+  .thumb-wrap { position:relative; background:#fff; aspect-ratio:1/1; overflow:hidden; }
+  .thumb-wrap img { width:100%; height:100%; object-fit:contain; display:block; }
+  .num-badge {
+    position:absolute; top:8px; left:8px; z-index:2;
+    background:var(--blue); color:#fff; font-weight:800; font-size:13px;
+    padding:4px 9px; border-radius:999px; box-shadow:0 4px 12px rgba(0,0,0,.35);
+    border:1.5px solid var(--mint); letter-spacing:.02em;
+  }
+  .card-body { padding:11px; display:flex; flex-direction:column; gap:7px; flex:1; }
+  .cat { font-size:11px; color:var(--mint); font-weight:600; }
+  .card h2 {
+    margin:0; font-size:13.5px; line-height:1.3; font-weight:600;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+    min-height:2.6em;
+  }
+  .cta {
+    margin-top:auto; display:flex; align-items:center; justify-content:center; gap:6px;
+    background:var(--shopee); color:#fff; text-decoration:none;
+    font-weight:700; font-size:13px; padding:10px 8px; border-radius:10px;
+    transition:background .15s;
+  }
+  .cta:hover { background:var(--shopee-dark); }
+  .empty {
+    display:none; text-align:center; padding:34px 16px;
+    background:var(--surface); border:1px dashed var(--line); border-radius:14px;
+    color:var(--muted); margin-top:12px;
+  }
+  footer {
+    margin-top:28px; text-align:center; font-size:12px; color:var(--muted); line-height:1.5;
+    border-top:1px solid var(--line); padding-top:16px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <rect fill="#B8F2C8"/>
+  <g transform="translate(200.00, 200.00) scale(0.9500)">
+    <path d="M 123.28 0.00 C 123.28 8.07 119.37 15.95 114.56 22.79 C 109.74 29.62 104.69 35.55 101.92 42.22 C 99.16 48.89 98.54 56.65 97.12 64.89 C 95.69 73.13 92.88 81.47 87.17 87.17 C 81.47 92.88 73.13 95.69 64.89 97.12 C 56.65 98.54 48.89 99.16 42.22 101.92 C 35.55 104.69 29.62 109.74 22.79 114.56 C 15.95 119.37 8.07 123.28 0.00 123.28 C -8.07 123.28 -15.95 119.37 -22.79 114.56 C -29.62 109.74 -35.55 104.69 -42.22 101.92 C -48.89 99.16 -56.65 98.54 -64.89 97.12 C -73.13 95.69 -81.47 92.88 -87.17 87.17 C -92.88 81.47 -95.69 73.13 -97.12 64.89 C -98.54 56.65 -99.16 48.89 -101.92 42.22 C -104.69 35.55 -109.74 29.62 -114.56 22.79 C -119.37 15.95 -123.28 8.07 -123.28 0.00 C -123.28 -8.07 -119.37 -15.95 -114.56 -22.79 C -109.74 -29.62 -104.69 -35.55 -101.92 -42.22 C -99.16 -48.89 -98.54 -56.65 -97.12 -64.89 C -95.69 -73.13 -92.88 -81.47 -87.17 -87.17 C -81.47 -92.88 -73.13 -95.69 -64.89 -97.12 C -56.65 -98.54 -48.89 -99.16 -42.22 -101.92 C -35.55 -104.69 -29.62 -109.74 -22.79 -114.56 C -15.95 -119.37 -8.07 -123.28 -0.00 -123.28 C 8.07 -123.28 15.95 -119.37 22.79 -114.56 C 29.62 -109.74 35.55 -104.69 42.22 -101.92 C 48.89 -99.16 56.65 -98.54 64.89 -97.12 C 73.13 -95.69 81.47 -92.88 87.17 -87.17 C 92.88 -81.47 95.69 -73.13 97.12 -64.89 C 98.54 -56.65 99.16 -48.89 101.92 -42.22 C 104.69 -35.55 109.74 -29.62 114.56 -22.79 C 119.37 -15.95 123.28 -8.07 123.28 0.00 Z" fill="none" stroke="#1D35FF" stroke-width="19.7" stroke-linejoin="round"/>
+    <path d="M 56.29 27.30 C 56.29 5.80 45.44 -4.30 20.20 -9.16 L -1.12 -13.28 C -21.13 -17.20 -26.93 -21.13 -26.93 -31.04 C -26.93 -41.33 -17.77 -47.87 -3.37 -47.87 C 1.61 -47.87 6.04 -47.29 9.84 -46.14 L 28.47 -64.55 C 20.21 -68.37 9.93 -70.31 -2.06 -70.31 C -34.78 -70.31 -53.67 -54.98 -53.67 -28.42 C -53.67 -7.11 -43.01 2.81 -15.33 8.23 L 3.74 11.97 C 22.44 15.71 29.36 19.64 29.36 30.67 C 29.36 42.08 18.89 48.06 1.87 48.06 C -17.20 48.06 -28.80 40.02 -28.80 25.43 L -56.10 25.43 C -56.10 54.60 -34.41 70.50 0.37 70.50 C 35.53 70.50 56.29 54.98 56.29 27.30 Z" fill="#1D35FF"/>
+    <path d="M 40.50 -66.40 Q 46.94 -49.48 63.50 -42.90 Q 46.94 -36.32 40.50 -19.40 Q 34.06 -36.32 17.50 -42.90 Q 34.06 -49.48 40.50 -66.40 Z" fill="#1D35FF"/>
+  </g>
+</svg></div>
+    <div>
+      <h1>Supimpa Tech</h1>
+      <p>Praticidades que surpreendem</p>
+      <span class="trust">✓ Links oficiais da Shopee Brasil</span>
+    </div>
+  </header>
+
+  <div class="sticky-controls">
+    <div class="search-wrap">
+      <span class="search-icon">🔎</span>
+      <input id="q" type="search" inputmode="search" placeholder="Buscar por nº (ex: 09) ou nome do achadinho..." autocomplete="off">
+      <button id="clear-q" class="clear-btn" aria-label="Limpar">×</button>
+    </div>
+    <div class="chips" id="chips">
+      <button class="chip active" data-cat="Todos">Todos</button>
+      <button class="chip" data-cat="Cozinha">🍳 Cozinha</button>
+      <button class="chip" data-cat="Casa &amp; Limpeza">🏠 Casa &amp; Limpeza</button>
+      <button class="chip" data-cat="Tech &amp; Práticos">⚡ Tech &amp; Práticos</button>
+    </div>
+  </div>
+
+  <div class="meta-line">
+    <span id="count-label">11 achadinho(s) disponível(is)</span>
+    <span>Toque em “Ver na Shopee” para abrir no app</span>
+  </div>
+
+  <section id="grid" class="grid">
+    <article class="card" data-num="11" data-cat="Cozinha" data-name="mini máquina seladora portátil 2 em 1 saco plástico embalagen carregamento usb elétrica"><div class="thumb-wrap"><span class="num-badge">#11</span><img src="img/11-mini-m-quina-seladora-port-til-2.jpg" alt="Mini Máquina Seladora Portátil 2 Em 1 Saco Plástico Embalagen Carregamento Usb Elétrica" loading="lazy"></div><div class="card-body"><span class="cat">🍳 Cozinha</span><h2>Mini Máquina Seladora Portátil 2 Em 1 Saco Plástico Embalagen Carregamento Usb Elétrica</h2><a class="cta" href="https://s.shopee.com.br/1W1o41oJqX" target="_blank" rel="noopener noreferrer">Ver na Shopee 🛒</a></div></article><article class="card" data-num="10" data-cat="Casa &amp; Limpeza" data-name="mini aspirador de pó portátil automotivo casa sem fio 3 em 1 recarregável potente 6000pa"><div class="thumb-wrap"><span class="num-badge">#10</span><img src="img/10-mini-aspirador-de-p-port-til-aut.jpg" alt="Mini Aspirador de Pó Portátil Automotivo Casa Sem Fio 3 em 1 Recarregável Potente 6000Pa" loading="lazy"></div><div class="card-body"><span class="cat">⚡ Casa &amp; Limpeza</span><h2>Mini Aspirador de Pó Portátil Automotivo Casa Sem Fio 3 em 1 Recarregável Potente 6000Pa</h2><a class="cta" href="https://s.shopee.com.br/2Lav3Ygode" target="_blank" rel="noopener noreferrer">Ver na Shopee 🛒</a></div></article><article class="card" data-num="09" data-cat="Cozinha" data-name="mini processador triturador sem fio elétrico 250ml de alimentos para legumes alho gengibre"><div class="thumb-wrap"><span class="num-badge">#09</span><img src="img/09-mini-processador-triturador-sem-.jpg" alt="Mini Processador Triturador Sem Fio Elétrico 250ML De Alimentos Para Legumes Alho Gengibre" loading="lazy"></div><div class="card-body"><span class="cat">🍳 Cozinha</span><h2>Mini Processador Triturador Sem Fio Elétrico 250ML De Alimentos Para Legumes Alho Gengibre</h2><a class="cta" href="https://s.shopee.com.br/907ozoCcmy" target="_blank" rel="noopener noreferrer">Ver na Shopee 🛒</a></div></article><article class="card" data-num="08" data-cat="Tech &amp; Práticos" data-name="mouse sem fio profissional original 5+ wireless de alta frequencia com 2.4 ghz - office pro preto"><div class="thumb-wrap"><span class="num-badge">#08</span><img src="img/08-mouse-sem-fio-profissional-origi.jpg" alt="Mouse sem fio Profissional Original 5+ Wireless de Alta Frequencia com 2.4 Ghz - Office Pro Preto" loading="lazy"></div><div class="card-body"><span class="cat">⚡ Tech &amp; Práticos</span><h2>Mouse sem fio Profissional Original 5+ Wireless de Alta Frequencia com 2.4 Ghz - Office Pro Preto</h2><a class="cta" href="https://s.shopee.com.br/907ozo8ZK8" target="_blank" rel="noopener noreferrer">Ver na Shopee 🛒</a></div></article><article class="card" data-num="07" data-cat="Tech &amp; Práticos" data-name="fone de ouvido bluetooth 5.0 sem fio headset bateria de longa duração fone corrida academia"><div class="thumb-wrap"><span class="num-badge">#07</span><img src="img/07-fone-de-ouvido-bluetooth-5-0-sem.jpg" alt="Fone de Ouvido Bluetooth 5.0 Sem Fio Headset Bateria de Longa Duração Fone Corrida Academia" loading="lazy"></div><div class="card-body"><span class="cat">⚡ Tech &amp; Práticos</span><h2>Fone de Ouvido Bluetooth 5.0 Sem Fio Headset Bateria de Longa Duração Fone Corrida Academia</h2><a class="cta" href="https://s.shopee.com.br/3VmsRhTZhZ" target="_blank" rel="noopener noreferrer">Ver na Shopee 🛒</a></div></article><article class="card" data-num="06" data-cat="Tech &amp; Práticos" data-name="bomba de ar auxiliador de partida de carro 4 em 1 multifuncional compressor power bank casabeauty"><div class="thumb-wrap"><span class="num-badge">#06</span><img src="img/06-bomba-de-ar-auxiliador-de-partid.jpg" alt="Bomba De Ar Auxiliador de Partida De Carro 4 Em 1 Multifuncional Compressor Power Bank CASABEAUTY" loading="lazy"></div><div class="card-body"><span class="cat">⚡ Tech &amp; Práticos</span><h2>Bomba De Ar Auxiliador de Partida De Carro 4 Em 1 Multifuncional Compressor Power Bank CASABEAUTY</h2><a class="cta" href="https://s.shopee.com.br/30qbqmR9CI" target="_blank" rel="noopener noreferrer">Ver na Shopee 🛒</a></div></article><article class="card" data-num="05" data-cat="Casa &amp; Limpeza" data-name="2 peças umidificador atomizador de ar doméstico portátil umidificador de escritório de grande capacidade"><div class="thumb-wrap"><span class="num-badge">#05</span><img src="img/05-2-pe-as-umidificador-atomizador-.jpg" alt="2 Peças Umidificador Atomizador De Ar Doméstico Portátil Umidificador De Escritório De Grande Capacidade" loading="lazy"></div><div class="card-body"><span class="cat">⚡ Casa &amp; Limpeza</span><h2>2 Peças Umidificador Atomizador De Ar Doméstico Portátil Umidificador De Escritório De Grande Capacidade</h2><a class="cta" href="https://s.shopee.com.br/3g6Ie0KD4p" target="_blank" rel="noopener noreferrer">Ver na Shopee 🛒</a></div></article><article class="card" data-num="04" data-cat="Cozinha" data-name="garrafa 1700, 900ml térmica prática versátil aço inoxidável com alça transporte fácil confortável"><div class="thumb-wrap"><span class="num-badge">#04</span><img src="img/04-garrafa-1700-900ml-t-rmica-pr-ti.jpg" alt="Garrafa 1700, 900ml Térmica Prática Versátil Aço Inoxidável Com Alça Transporte Fácil Confortável" loading="lazy"></div><div class="card-body"><span class="cat">🍳 Cozinha</span><h2>Garrafa 1700, 900ml Térmica Prática Versátil Aço Inoxidável Com Alça Transporte Fácil Confortável</h2><a class="cta" href="https://s.shopee.com.br/1BOxfPOqXP" target="_blank" rel="noopener noreferrer">Ver na Shopee 🛒</a></div></article><article class="card" data-num="03" data-cat="Tech &amp; Práticos" data-name="kit teclado e mouse sem fio bluetooth wireless 2.4ghz notebook usb ultra slim compacto android pc"><div class="thumb-wrap"><span class="num-badge">#03</span><img src="img/03-kit-teclado-mouse.jpg" alt="Kit Teclado E Mouse Sem Fio Bluetooth Wireless 2.4ghz Notebook Usb Ultra Slim Compacto Android Pc" loading="lazy"></div><div class="card-body"><span class="cat">⚡ Tech &amp; Práticos</span><h2>Kit Teclado E Mouse Sem Fio Bluetooth Wireless 2.4ghz Notebook Usb Ultra Slim Compacto Android Pc</h2><a class="cta" href="https://s.shopee.com.br/7AgAoQy5Qe" target="_blank" rel="noopener noreferrer">Ver na Shopee 🛒</a></div></article><article class="card" data-num="02" data-cat="Tech &amp; Práticos" data-name="extensão elétrica com cabo 10 tomadas régua 4 usb 2 tipo-c"><div class="thumb-wrap"><span class="num-badge">#02</span><img src="img/02-regua-10-tomadas.jpg" alt="Extensão Elétrica Com Cabo 10 Tomadas Régua 4 USB 2 tipo-c" loading="lazy"></div><div class="card-body"><span class="cat">⚡ Tech &amp; Práticos</span><h2>Extensão Elétrica Com Cabo 10 Tomadas Régua 4 USB 2 tipo-c</h2><a class="cta" href="https://s.shopee.com.br/70Mkc7yaCx" target="_blank" rel="noopener noreferrer">Ver na Shopee 🛒</a></div></article><article class="card" data-num="01" data-cat="Tech &amp; Práticos" data-name="carregador portátil 20000mah anjgg powerbank com fio e indução"><div class="thumb-wrap"><span class="num-badge">#01</span><img src="img/01-powerbank-anjgg.jpg" alt="Carregador Portátil 20000mAh ANJGG Powerbank com Fio e Indução" loading="lazy"></div><div class="card-body"><span class="cat">⚡ Tech &amp; Práticos</span><h2>Carregador Portátil 20000mAh ANJGG Powerbank com Fio e Indução</h2><a class="cta" href="https://s.shopee.com.br/5VXwpN020j" target="_blank" rel="noopener noreferrer">Ver na Shopee 🛒</a></div></article>
+  </section>
+  <div id="empty" class="empty">Nenhum achadinho encontrado para essa busca. Limpe o filtro para ver todos!</div>
+
+  <footer>
+    Links de afiliado oficiais da Shopee Brasil — você não paga nada a mais por isso.<br>
+    Preços, cupons e frete grátis são atualizados ao vivo dentro da Shopee.<br>
+    Última atualização: 25/12/2026 12:23
+  </footer>
+</div>
+
+<script>
+const ITEMS = [{"num": "11", "slug": "11-mini-m-quina-seladora-port-til-2", "name": "Mini Máquina Seladora Portátil 2 Em 1 Saco Plástico Embalagen Carregamento Usb Elétrica", "category": "Cozinha", "short_link": "https://s.shopee.com.br/1W1o41oJqX", "image": "img/11-mini-m-quina-seladora-port-til-2.jpg", "created_at": "2026-12-24T19:49:48"}, {"num": "10", "slug": "10-mini-aspirador-de-p-port-til-aut", "name": "Mini Aspirador de Pó Portátil Automotivo Casa Sem Fio 3 em 1 Recarregável Potente 6000Pa", "category": "Casa & Limpeza", "short_link": "https://s.shopee.com.br/2Lav3Ygode", "image": "img/10-mini-aspirador-de-p-port-til-aut.jpg", "created_at": "2026-12-24T19:47:45"}, {"num": "09", "slug": "09-mini-processador-triturador-sem-", "name": "Mini Processador Triturador Sem Fio Elétrico 250ML De Alimentos Para Legumes Alho Gengibre", "category": "Cozinha", "short_link": "https://s.shopee.com.br/907ozoCcmy", "image": "img/09-mini-processador-triturador-sem-.jpg", "created_at": "2026-12-22T21:19:22"}, {"num": "08", "slug": "08-mouse-sem-fio-profissional-origi", "name": "Mouse sem fio Profissional Original 5+ Wireless de Alta Frequencia com 2.4 Ghz - Office Pro Preto", "category": "Tech & Práticos", "short_link": "https://s.shopee.com.br/907ozo8ZK8", "image": "img/08-mouse-sem-fio-profissional-origi.jpg", "created_at": "2026-12-21T16:53:25"}, {"num": "07", "slug": "07-fone-de-ouvido-bluetooth-5-0-sem", "name": "Fone de Ouvido Bluetooth 5.0 Sem Fio Headset Bateria de Longa Duração Fone Corrida Academia", "category": "Tech & Práticos", "short_link": "https://s.shopee.com.br/3VmsRhTZhZ", "image": "img/07-fone-de-ouvido-bluetooth-5-0-sem.jpg", "created_at": "2026-12-21T11:18:06"}, {"num": "06", "slug": "06-bomba-de-ar-auxiliador-de-partid", "name": "Bomba De Ar Auxiliador de Partida De Carro 4 Em 1 Multifuncional Compressor Power Bank CASABEAUTY", "category": "Tech & Práticos", "short_link": "https://s.shopee.com.br/30qbqmR9CI", "image": "img/06-bomba-de-ar-auxiliador-de-partid.jpg", "created_at": "2026-12-21T01:19:23"}, {"num": "05", "slug": "05-2-pe-as-umidificador-atomizador-", "name": "2 Peças Umidificador Atomizador De Ar Doméstico Portátil Umidificador De Escritório De Grande Capacidade", "category": "Casa & Limpeza", "short_link": "https://s.shopee.com.br/3g6Ie0KD4p", "image": "img/05-2-pe-as-umidificador-atomizador-.jpg", "created_at": "2026-12-19T17:48:09"}, {"num": "04", "slug": "04-garrafa-1700-900ml-t-rmica-pr-ti", "name": "Garrafa 1700, 900ml Térmica Prática Versátil Aço Inoxidável Com Alça Transporte Fácil Confortável", "category": "Cozinha", "short_link": "https://s.shopee.com.br/1BOxfPOqXP", "image": "img/04-garrafa-1700-900ml-t-rmica-pr-ti.jpg", "created_at": "2026-12-18T16:20:35"}, {"num": "03", "slug": "03-kit-teclado-mouse", "name": "Kit Teclado E Mouse Sem Fio Bluetooth Wireless 2.4ghz Notebook Usb Ultra Slim Compacto Android Pc", "category": "Tech & Práticos", "short_link": "https://s.shopee.com.br/7AgAoQy5Qe", "image": "img/03-kit-teclado-mouse.jpg", "created_at": ""}, {"num": "02", "slug": "02-regua-10-tomadas", "name": "Extensão Elétrica Com Cabo 10 Tomadas Régua 4 USB 2 tipo-c", "category": "Tech & Práticos", "short_link": "https://s.shopee.com.br/70Mkc7yaCx", "image": "img/02-regua-10-tomadas.jpg", "created_at": ""}, {"num": "01", "slug": "01-powerbank-anjgg", "name": "Carregador Portátil 20000mAh ANJGG Powerbank com Fio e Indução", "category": "Tech & Práticos", "short_link": "https://s.shopee.com.br/5VXwpN020j", "image": "img/01-powerbank-anjgg.jpg", "created_at": ""}];
+let activeCat = 'Todos';
+const qInput = document.getElementById('q');
+const clearBtn = document.getElementById('clear-q');
+const grid = document.getElementById('grid');
+const empty = document.getElementById('empty');
+const countLabel = document.getElementById('count-label');
+
+function norm(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/#/g, '').trim();
+}
+
+function applyFilter() {
+  const rawQ = qInput.value.trim();
+  const q = norm(rawQ);
+  const qNum = /^\d+$/.test(q) ? String(parseInt(q, 10)) : '';
+  clearBtn.style.display = rawQ ? 'block' : 'none';
+  let visible = 0;
+  [...grid.querySelectorAll('.card')].forEach(card => {
+    const cat = card.dataset.cat || '';
+    const cNum = card.dataset.num || '';
+    const cNumInt = cNum ? String(parseInt(cNum, 10)) : '';
+    const cName = norm(card.dataset.name || '');
+    const catOk = activeCat === 'Todos' || cat === activeCat;
+    const matchNum = qNum && (cNumInt === qNum || cNum.includes(q));
+    const matchText = !q || matchNum || cName.includes(q) || norm(cNum).includes(q);
+    const show = catOk && matchText;
+    card.style.display = show ? 'flex' : 'none';
+    card.classList.toggle('highlight', !!(show && qNum && cNumInt === qNum));
+    if (show) visible++;
+  });
+  empty.style.display = visible === 0 ? 'block' : 'none';
+  countLabel.textContent = `${visible} achadinho(s) exibido(s)`;
+}
+
+qInput.addEventListener('input', applyFilter);
+clearBtn.addEventListener('click', () => { qInput.value = ''; applyFilter(); qInput.focus(); });
+document.getElementById('chips').addEventListener('click', e => {
+  const btn = e.target.closest('.chip');
+  if (!btn) return;
+  activeCat = btn.dataset.cat || 'Todos';
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c === btn));
+  applyFilter();
+});
+
+// Suporta link direto por número: ?q=09 ou #09
+(function initFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const fromQuery = params.get('q') || params.get('n') || '';
+  const fromHash = (window.location.hash || '').replace(/^#/, '');
+  const initial = (fromQuery || fromHash).trim();
+  if (initial) {
+    qInput.value = initial;
+    applyFilter();
+  }
+})();
+</script>
+</body>
+</html>
