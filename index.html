@@ -158,7 +158,7 @@
   <footer>
     Links de afiliado oficiais da Shopee Brasil — você não paga nada a mais por isso.<br>
     Preços, cupons e frete grátis são atualizados ao vivo dentro da Shopee.<br>
-    Última atualização: 27/12/2026 14:48
+    Última atualização: 27/12/2026 16:29
   </footer>
 </div>
 
@@ -216,6 +216,15 @@ function normalizeSource(raw) {
   return '';
 }
 
+function sourceFromReferrer() {
+  const ref = String(document.referrer || '').toLowerCase();
+  if (!ref) return '';
+  if (ref.includes('instagram.com')) return 'instagram';
+  if (ref.includes('youtube.com') || ref.includes('youtu.be')) return 'youtube';
+  if (ref.includes('tiktok.com')) return 'tiktok';
+  return '';
+}
+
 function applySourceLinks(src) {
   const bySlug = new Map();
   ITEMS.forEach(it => { if (it && it.slug) bySlug.set(String(it.slug), it); });
@@ -230,11 +239,11 @@ function applySourceLinks(src) {
   });
 }
 
-// Suporta link direto por número (?q=09 ou #09) e rastreio de origem (?src=youtube|instagram|tiktok)
+// Suporta link direto por número (?q=09 ou #09) e rastreio de origem (utm_source / src / referrer)
 (function initFromUrl() {
   const params = new URLSearchParams(window.location.search);
-  const rawSrc = params.get('src') || params.get('origem') || params.get('utm_source') || '';
-  let src = normalizeSource(rawSrc);
+  const rawSrc = params.get('utm_source') || params.get('src') || params.get('origem') || '';
+  let src = normalizeSource(rawSrc) || sourceFromReferrer();
   try {
     if (src) sessionStorage.setItem('supimpa_src', src);
     else src = normalizeSource(sessionStorage.getItem('supimpa_src') || '');
